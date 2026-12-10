@@ -7974,6 +7974,10 @@
         "type": "text/javascript",
         "exec": [
           "// BEGIN injected Postman helper library",
+          "// NOTE: newman gives each script its own pm object, so request scripts cannot see",
+          "// pm.testUtils as defined here. Request scripts must eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"))",
+          "// and every helper they call must be defined in that bootstrap. A missing helper called inside a",
+          "// pm.sendRequest callback throws a TypeError that newman swallows, silently skipping the checks.",
           "pm.testUtils = pm.testUtils || {};",
           "",
           "pm.testUtils.getByPath = function (obj, path) {",
