@@ -23,6 +23,7 @@
 											"listen": "test",
 											"script": {
 												"exec": [
+													"eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"));",
 													"//SOT@## CodeSystem 1 Shareable @SOT",
 													"// Based on FHIR R4 source of truth: SOT@ https://hl7.org/fhir/R4/codesystem-request-intent.json @SOT",
 													"pm.test(\"Response status code is 200\", function () {",
@@ -1200,6 +1201,7 @@
 											"listen": "test",
 											"script": {
 												"exec": [
+													"eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"));",
 													"// Based on source-of-truth SOT@ https://hl7.org/fhir/us/qicore/STU4.1.1/CodeSystem-appropriateness-score.json @SOT",
 													"pm.test(\"Response status code is 200\", function () {",
 													"    pm.expect(pm.response.code).to.equal(200);",
@@ -2930,6 +2932,7 @@
 											"listen": "test",
 											"script": {
 												"exec": [
+													"eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"));",
 													"//SOT@## ValueSet 1 Shareable @SOT",
 													"// Based on source of truth: SOT@ https://hl7.org/fhir/R4/valueset-request-intent.json @SOT",
 													"pm.test(\"Response status code is 200\", function () {",
@@ -3086,6 +3089,7 @@
 											"listen": "test",
 											"script": {
 												"exec": [
+													"eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"));",
 													"// Based on source of truth: SOT@ https://terminology.hl7.org/3.1.0/ValueSet-v3-ActEncounterCode.json @SOT",
 													"// NOTE: Hosted content is actually based on FHIR for this THO value set...",
 													"pm.test(\"Response status code is 200\", function () {",
@@ -3351,6 +3355,7 @@
 											"listen": "test",
 											"script": {
 												"exec": [
+													"eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"));",
 													"// Based on source of truth: SOT@ https://hl7.org/fhir/us/qicore/STU4.1.1/ValueSet-qicore-appropriateness-score.json @SOT",
 													"pm.test(\"Response status code is 200\", function () {",
 													"    pm.expect(pm.response.code).to.equal(200);",
@@ -3728,6 +3733,7 @@
 											"listen": "test",
 											"script": {
 												"exec": [
+													"eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"));",
 													"//SOT@## ValueSet 6 Publishable @SOT",
 													"// Based on source of truth: SOT@ https://hl7.org/fhir/R4/valueset-request-intent.json @SOT",
 													"pm.test(\"Response status code is 200\", function () {",
@@ -4059,6 +4065,7 @@
 											"listen": "test",
 											"script": {
 												"exec": [
+													"eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"));",
 													"// Based on source of truth: SOT@ https://hl7.org/fhir/us/qicore/STU4.1.1/ValueSet-qicore-appropriateness-score.json @SOT",
 													"pm.test(\"Response status code is 200\", function () {",
 													"    pm.expect(pm.response.code).to.equal(200);",
@@ -4598,6 +4605,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
+											"eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"));",
 											"//SOT@## ValueSet 7 Read @SOT",
 											"// Based on source of truth: SOT@ http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.464.1003.198.12.1005 @SOT",
 											"// NOTE: Any version of this value set will do\r",
@@ -4796,6 +4804,7 @@
 									"listen": "test",
 									"script": {
 										"exec": [
+											"eval(pm.collectionVariables.get(\"TESTUTILS_BOOTSTRAP\"));",
 											"// Based on source of truth: SOT@ http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.114222.4.11.877 @SOT",
 											"pm.test(\"Response status code is 200\", function () {\r",
 											"    pm.expect(pm.response.code).to.equal(200);\r",
@@ -11517,7 +11526,7 @@
 	"variable": [
 		{
 			"key": "TESTUTILS_BOOTSTRAP",
-			"value": "// Ensure helper exists at request scope\npm.testUtils = pm.testUtils || {};\nif (!pm.testUtils.getByPath) {\n  pm.testUtils.getByPath = function (obj, path) {\n    return String(path || '').split('.').reduce(function (acc, key) {\n      return acc == null ? undefined : acc[key];\n    }, obj);\n  };\n}\nif (!pm.testUtils.assertMetaProfilesPresent) {\n  pm.testUtils.assertMetaProfilesPresent = function (resource, opts) {\n    var version = pm.environment.get('VERSION');\n    var expected = opts[version] || [];\n    var profiles = pm.testUtils.getByPath(resource, opts.path) || [];\n    pm.test(opts.label || 'Expected meta.profile values are present', function () {\n      pm.expect(profiles, 'meta.profile should be an array at path: ' + opts.path).to.be.an('array');\n      expected.forEach(function (profile) {\n        pm.expect(profiles).to.include(profile);\n      });\n    });\n  };\n}\nif (!pm.testUtils.safeJson) {\n  pm.testUtils.safeJson = function (response) {\n    try {\n      var text = response && response.text ? response.text() : '';\n      if (!text) { return {}; }\n      return JSON.parse(text);\n    } catch (e) {\n      return {};\n    }\n  };\n}\nif (!pm.testUtils.findValueSetPin) {\n// Find the version a manifest (CRMIManifestLibrary / quality-program-cqfm Library) binds for a\n// value set canonical. Two mechanisms are supported, because manifests in the wild use either:\n//\n//   1. relatedArtifact.depends-on with a versioned canonical (\"<url>|<version>\").\n//      This is the shape VSAC's ecqm-update-* manifests use (711 such entries in\n//      ecqm-update-2022-05-05, and no contained Parameters at all). CRMI describes resolution\n//      for exactly this shape under \"Canonical Resolution With a Manifest\".\n//   2. A manifest-parameters entry in a contained Parameters resource: default-valueset-version\n//      (CRMI 2.0.0) or canonicalVersion (the CRMI STU1 spelling, which is what our own\n//      Quality Program 6.1 request sends).\n//\n// Precedence follows CRMI: force- beats an explicit reference version, which beats default-.\n// Returns { version, source, candidates } - version is null when the manifest pins nothing.\npm.testUtils.findValueSetPin = function (manifest, vsCanonical) {\n  var candidates = [];\n  var base = function (canonical) { return String(canonical || '').split('|')[0]; };\n  var ver = function (canonical) {\n    var parts = String(canonical || '').split('|');\n    return parts.length > 1 ? parts.slice(1).join('|') : null;\n  };\n\n  var related = (manifest && manifest.relatedArtifact) || [];\n  if (Array.isArray(related)) {\n    related.forEach(function (ra) {\n      if (!ra || !ra.resource) { return; }\n      if (base(ra.resource) !== vsCanonical) { return; }\n      var v = ver(ra.resource);\n      if (v) { candidates.push({ version: v, source: 'relatedArtifact:' + (ra.type || 'unknown') }); }\n    });\n  }\n\n  var PARAM_NAMES = {\n    'force-valueset-version': 3,\n    'forceCanonicalVersion': 3,\n    'force-canonical-version': 3,\n    'default-valueset-version': 1,\n    'canonicalVersion': 1,\n    'default-canonical-version': 1\n  };\n  var contained = (manifest && manifest.contained) || [];\n  if (Array.isArray(contained)) {\n    contained.forEach(function (res) {\n      if (!res || res.resourceType !== 'Parameters') { return; }\n      (res.parameter || []).forEach(function (p) {\n        if (!p || !(p.name in PARAM_NAMES)) { return; }\n        var value = p.valueCanonical || p.valueUri || p.valueString || '';\n        if (base(value) !== vsCanonical) { return; }\n        var v = ver(value);\n        if (v) { candidates.push({ version: v, source: 'manifest parameter:' + p.name }); }\n      });\n    });\n  }\n\n  var rank = function (c) {\n    if (c.source.indexOf('force') !== -1) { return 3; }\n    if (c.source.indexOf('relatedArtifact') === 0) { return 2; }\n    return 1;\n  };\n  candidates.sort(function (a, b) { return rank(b) - rank(a); });\n  var winner = candidates.length ? candidates[0] : { version: null, source: null };\n  return { version: winner.version, source: winner.source, candidates: candidates };\n};\n}\n",
+			"value": "// Ensure helper exists at request scope\npm.testUtils = pm.testUtils || {};\nif (!pm.testUtils.getByPath) {\n  pm.testUtils.getByPath = function (obj, path) {\n    return String(path || '').split('.').reduce(function (acc, key) {\n      return acc == null ? undefined : acc[key];\n    }, obj);\n  };\n}\nif (!pm.testUtils.assertMetaProfilesPresent) {\n  pm.testUtils.assertMetaProfilesPresent = function (resource, opts) {\n    var version = pm.environment.get('VERSION');\n    var expected = opts[version] || [];\n    var profiles = pm.testUtils.getByPath(resource, opts.path) || [];\n    pm.test(opts.label || 'Expected meta.profile values are present', function () {\n      pm.expect(profiles, 'meta.profile should be an array at path: ' + opts.path).to.be.an('array');\n      expected.forEach(function (profile) {\n        pm.expect(profiles).to.include(profile);\n      });\n    });\n  };\n}\nif (!pm.testUtils.safeJson) {\n  pm.testUtils.safeJson = function (response) {\n    try {\n      var text = response && response.text ? response.text() : '';\n      if (!text) { return {}; }\n      return JSON.parse(text);\n    } catch (e) {\n      return {};\n    }\n  };\n}\nif (!pm.testUtils.findValueSetPin) {\n// Find the version a manifest (CRMIManifestLibrary / quality-program-cqfm Library) binds for a\n// value set canonical. Two mechanisms are supported, because manifests in the wild use either:\n//\n//   1. relatedArtifact.depends-on with a versioned canonical (\"<url>|<version>\").\n//      This is the shape VSAC's ecqm-update-* manifests use (711 such entries in\n//      ecqm-update-2022-05-05, and no contained Parameters at all). CRMI describes resolution\n//      for exactly this shape under \"Canonical Resolution With a Manifest\".\n//   2. A manifest-parameters entry in a contained Parameters resource: default-valueset-version\n//      (CRMI 2.0.0) or canonicalVersion (the CRMI STU1 spelling, which is what our own\n//      Quality Program 6.1 request sends).\n//\n// Precedence follows CRMI: force- beats an explicit reference version, which beats default-.\n// Returns { version, source, candidates } - version is null when the manifest pins nothing.\npm.testUtils.findValueSetPin = function (manifest, vsCanonical) {\n  var candidates = [];\n  var base = function (canonical) { return String(canonical || '').split('|')[0]; };\n  var ver = function (canonical) {\n    var parts = String(canonical || '').split('|');\n    return parts.length > 1 ? parts.slice(1).join('|') : null;\n  };\n\n  var related = (manifest && manifest.relatedArtifact) || [];\n  if (Array.isArray(related)) {\n    related.forEach(function (ra) {\n      if (!ra || !ra.resource) { return; }\n      if (base(ra.resource) !== vsCanonical) { return; }\n      var v = ver(ra.resource);\n      if (v) { candidates.push({ version: v, source: 'relatedArtifact:' + (ra.type || 'unknown') }); }\n    });\n  }\n\n  var PARAM_NAMES = {\n    'force-valueset-version': 3,\n    'forceCanonicalVersion': 3,\n    'force-canonical-version': 3,\n    'default-valueset-version': 1,\n    'canonicalVersion': 1,\n    'default-canonical-version': 1\n  };\n  var contained = (manifest && manifest.contained) || [];\n  if (Array.isArray(contained)) {\n    contained.forEach(function (res) {\n      if (!res || res.resourceType !== 'Parameters') { return; }\n      (res.parameter || []).forEach(function (p) {\n        if (!p || !(p.name in PARAM_NAMES)) { return; }\n        var value = p.valueCanonical || p.valueUri || p.valueString || '';\n        if (base(value) !== vsCanonical) { return; }\n        var v = ver(value);\n        if (v) { candidates.push({ version: v, source: 'manifest parameter:' + p.name }); }\n      });\n    });\n  }\n\n  var rank = function (c) {\n    if (c.source.indexOf('force') !== -1) { return 3; }\n    if (c.source.indexOf('relatedArtifact') === 0) { return 2; }\n    return 1;\n  };\n  candidates.sort(function (a, b) { return rank(b) - rank(a); });\n  var winner = candidates.length ? candidates[0] : { version: null, source: null };\n  return { version: winner.version, source: winner.source, candidates: candidates };\n};\n}\n\nif (!pm.testUtils.assertRulesetValid) {\n  pm.testUtils.assertRulesetValid = function(resource, opts) {\n    opts = opts || {};\n    var label = opts.label || 'Ruleset';\n    var requiredStrings    = opts.requiredStrings    || [];\n    var optionalStrings    = opts.optionalStrings    || [];\n    var requiredProps      = opts.requiredProps      || [];\n    var requiredArrayProps = opts.requiredArrayProps || [];\n    var conditionalBoolProps = opts.conditionalBoolProps || [];\n\n    if (opts.resourceType) {\n      pm.test(label + ': resourceType is ' + opts.resourceType, function() {\n        pm.expect(resource.resourceType).to.eql(opts.resourceType);\n      });\n    }\n\n    requiredStrings.forEach(function(field) {\n      pm.test(label + \": '\" + field + \"' is a non-empty string\", function() {\n        var value = field.split('.').reduce(function(a, k) { return a ? a[k] : undefined; }, resource);\n        pm.expect(value, \"'\" + field + \"' is \" + JSON.stringify(value) + \" \u2014 expected a non-empty string\").to.be.a('string').and.not.empty;\n      });\n    });\n\n    optionalStrings.forEach(function(field) {\n      if (Object.prototype.hasOwnProperty.call(resource, field)) {\n        pm.test(label + \": '\" + field + \"' (if present) is a non-empty string\", function() {\n          var value = resource[field];\n          pm.expect(value, \"'\" + field + \"' is \" + JSON.stringify(value) + \" \u2014 expected a non-empty string\").to.be.a('string').and.not.empty;\n        });\n      }\n    });\n\n    requiredProps.forEach(function(prop) {\n      pm.test(label + \": '\" + prop + \"' is present\", function() {\n        pm.expect(resource, \"'\" + prop + \"' is missing from resource\").to.have.property(prop);\n      });\n    });\n\n    requiredArrayProps.forEach(function(prop) {\n      pm.test(label + \": '\" + prop + \"' is a non-empty array\", function() {\n        pm.expect(resource, \"'\" + prop + \"' is missing\").to.have.property(prop);\n        pm.expect(resource[prop], \"'\" + prop + \"' must be an array\").to.be.an('array');\n      });\n    });\n\n    conditionalBoolProps.forEach(function(prop) {\n      if (Object.prototype.hasOwnProperty.call(resource, prop)) {\n        pm.test(label + \": '\" + prop + \"' (if present) is boolean\", function() {\n          pm.expect(resource[prop], \"'\" + prop + \"' must be a boolean\").to.be.a('boolean');\n        });\n      }\n    });\n  };\n}",
 			"type": "string"
 		},
 		{
