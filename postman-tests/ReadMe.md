@@ -10,6 +10,8 @@ basicUser:  your UserName for the target server
 
 basicPass:  your password for the target server
 
+apiToken:  for servers that use token authentication (e.g. OCL), your API token. It is sent as `Authorization: Token <apiToken>` and takes precedence over basicUser/basicPass, so leave it unset for basic-auth servers.
+
 SERVER_URL:   The url of the server being tested for compliance to the [CQF Measure Terminology Service](https://build.fhir.org/ig/HL7/cqf-measures/measure-terminology-service.html) compliance to the IG specification.
 
 ### Running the tests
@@ -30,7 +32,7 @@ Additional [third party newman reporters](https://www.npmjs.com/search?q=newman-
 
 ### Setting up the environment variables
 
-Open the file workspace.postman_globals.json. Edit the values for basicUser, basicPass, and SERVER_URL, so they have the actual username, password, and server url for the target server. The other global variable has the key of VERSION. This defaults to STU4, but may be changed to STU5 to test that release by adjusting the profile testing to use CRMI. 
+Open the file workspace.postman_globals.json. Edit the values for basicUser, basicPass, and SERVER_URL, so they have the actual username, password, and server url for the target server. For a token-auth server (OCL), add an apiToken variable instead of basicUser/basicPass. The other global variable has the key of VERSION. This defaults to STU4, but may be changed to STU5 to test that release by adjusting the profile testing to use CRMI. 
 
 ### Running the tests
 
